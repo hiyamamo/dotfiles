@@ -2,6 +2,16 @@ local wezterm = require("wezterm")
 local keybinds = require("keybinds")
 local config = wezterm.config_builder()
 
+-- WSL domain configuration (Windows only)
+if wezterm.target_triple:find("windows") then
+  local wsl_domains = wezterm.default_wsl_domains()
+  for _, dom in ipairs(wsl_domains) do
+    dom.default_cwd = "~"
+  end
+  config.wsl_domains = wsl_domains
+  config.default_domain = "WSL:Ubuntu"
+end
+
 -- Renderer (WebGpu or OpenGL - try switching if display issues occur)
 config.front_end = "Software"
 
