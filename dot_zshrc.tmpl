@@ -2,7 +2,7 @@
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
 # Path to your oh-my-zsh installation.
-export ZSH=/Users/hiroki-yamamoto/.oh-my-zsh
+export ZSH="{{ .chezmoi.homeDir }}/.oh-my-zsh"
 
 # Set name of the theme to load. Optionally, if you set this to "random"
 # it'll load a random theme each time that oh-my-zsh is loaded.
@@ -113,7 +113,11 @@ fpath=(~/.zsh/completion $fpath)
 autoload -Uz compinit && compinit -i
 
 function peco-history-selection() {
+{{- if eq .chezmoi.os "darwin" }}
     BUFFER=`history -n 1 | tail -r  | awk '!a[$0]++' | peco`
+{{- else }}
+    BUFFER=`history -n 1 | tac | awk '!a[$0]++' | peco`
+{{- end }}
     CURSOR=$#BUFFER
     zle reset-prompt
 }
@@ -125,14 +129,12 @@ eval "$(mise activate zsh)"
 eval "$(direnv hook zsh)"
 
 # export AWS_PROFILE=saml
+{{- if eq .chezmoi.os "darwin" }}
 export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
+{{- end }}
 
-export GITHUB_USERNAME=hiyamamo
-export GITHUB_TOKEN_FOR_GITHUB_PACKAGES=$GITHUB_TOKEN
-export BUNDLE_RUBYGEMS__PKG__GITHUB__COM=$GITHUB_TOKEN_FOR_GITHUB_PACKAGES
-export BUNDLE_GITHUB__COM=$GITHUB_USERNAME:$GITHUB_TOKEN
-export ONELOGIN_MFA_IP_ADDRESS=$(curl -SsL ifconfig.me)
-export AWS_PROFILE=saml
+# ローカル設定を読み込む（存在する場合のみ）
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
 # Enable completions
 fpath=(~/.zsh/completions $fpath)
@@ -141,7 +143,8 @@ autoload -Uz compinit && compinit
 # Load git-gtr completions (REQUIRED - must be sourced after compinit)
 source ~/.zsh/completions/_git-gtr
 
-# --- TLSインスペクション用カスタムCAの設定 ---
+{{- if eq .chezmoi.os "darwin" }}
+# --- TLSインスペクション用カスタムCAの設定 (macOS) ---
 export MY_CUSTOM_CA_PATH="$HOMEBREW_PREFIX/etc/openssl@3/certs"
 export MY_CUSTOM_CA_FILE="$MY_CUSTOM_CA_PATH/custom-root-ca.pem"
 
@@ -151,7 +154,12 @@ export CAPATH="$MY_CUSTOM_CA_PATH"
 export NODE_EXTRA_CA_CERTS="$MY_CUSTOM_CA_FILE"
 export REQUESTS_CA_BUNDLE="$MY_CUSTOM_CA_FILE"
 export CURL_CA_BUNDLE="$MY_CUSTOM_CA_FILE"
+{{- end }}
 export JIRA_EMAIL="hiyamamoto.np@gmail.com"
 
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+export EDITOR="nvim"
 
+{{- if eq .chezmoi.os "darwin" }}
+# iTerm2 shell integration (macOS)
+test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+{{- end }}

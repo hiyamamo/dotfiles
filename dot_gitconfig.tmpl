@@ -1,0 +1,26 @@
+[user]
+	signingkey = ~/.ssh/id_ed25519.pub
+	name = hiyamamo
+	email = hiyamamoto.np@gmail.com
+[commit]
+	gpgsign = true
+[gpg]
+	format = ssh
+[core]
+	hooksPath = {{ .chezmoi.homeDir }}/.git-hooks
+[alias]
+  co = checkout
+  br = branch
+  ci = commit
+  sts = status
+  st = status
+  sw = switch
+	unstage = reset HEAD --
+	append = commit --amend --no-edit
+[push]
+	autoSetupRemote = true
+	default = current
+[diff]
+  tool = nvimdiff
+[url "ssh://git@github.com"]
+	insteadOf = https://github.com
