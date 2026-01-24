@@ -12,8 +12,7 @@ if wezterm.target_triple:find("windows") then
   config.default_domain = "WSL:Ubuntu"
 end
 
--- Renderer (WebGpu or OpenGL - try switching if display issues occur)
-config.front_end = "Software"
+-- Renderer (defaults to WebGpu, try "Software" or "OpenGL" if display issues occur)
 
 -- Color scheme
 config.color_scheme = "Catppuccin Frappe"
