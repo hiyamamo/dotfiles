@@ -3,8 +3,8 @@ local act = wezterm.action
 
 local M = {}
 
--- Detect WSL environment
-local is_wsl = os.getenv("WSL_DISTRO_NAME") ~= nil
+-- Detect Windows environment (WezTerm runs on Windows, connects to WSL)
+local is_windows = wezterm.target_triple:find("windows") ~= nil
 
 -- Helper: split pane with current directory
 local function split_with_cwd(direction)
@@ -31,18 +31,6 @@ local function spawn_tab_with_cwd()
       args.cwd = cwd.file_path
     end
     window:perform_action(act.SpawnTab(args), pane)
-  end)
-end
-
--- Helper: Copy or send Ctrl+C (copy only when text is selected)
-local function copy_or_interrupt()
-  return wezterm.action_callback(function(window, pane)
-    local has_selection = window:get_selection_text_for_pane(pane) ~= ""
-    if has_selection then
-      window:perform_action(act.CopyTo("Clipboard"), pane)
-    else
-      window:perform_action(act.SendKey({ key = "c", mods = "CTRL" }), pane)
-    end
   end)
 end
 
@@ -107,10 +95,10 @@ function M.apply(config)
     { key = "z", mods = "LEADER", action = act.TogglePaneZoomState },
   }
 
-  -- WSL: Ctrl+C/V for copy/paste (Windows-style)
-  if is_wsl then
-    table.insert(config.keys, { key = "c", mods = "CTRL", action = copy_or_interrupt() })
-    table.insert(config.keys, { key = "v", mods = "CTRL", action = act.PasteFrom("Clipboard") })
+  -- Windows: Alt+C/V for copy/paste (Mac-like, WezTerm excluded from Keyhac)
+  if is_windows then
+    table.insert(config.keys, { key = "c", mods = "ALT", action = act.CopyTo("Clipboard") })
+    table.insert(config.keys, { key = "v", mods = "ALT", action = act.PasteFrom("Clipboard") })
   end
 
   -- Key tables (for repeatable actions like pane resizing)
