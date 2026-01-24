@@ -179,6 +179,10 @@ test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell
 
 {{- if eq .chezmoi.os "linux" }}
 {{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
+# WSL clipboard (Mac-like pbcopy/pbpaste)
+alias pbcopy='clip.exe'
+alias pbpaste='powershell.exe -command "Get-Clipboard"'
+
 # WezTerm OSC 7 - notify current directory for new tab/pane (WSL only)
 _wezterm_osc7() {
   local win_path=$(wslpath -w "$PWD" | sed 's|\\|/|g')

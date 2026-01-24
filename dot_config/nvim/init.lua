@@ -65,7 +65,7 @@ end, { noremap = true, silent = true, desc = 'Format with LSP' })
 -- 現在開いているファイルの相対パスをクリップボードにコピー
 vim.keymap.set('n', '<Leader>cp', function()
   local filepath = vim.fn.expand('%:.')
-  vim.fn.system('pbcopy', filepath)
+  vim.fn.setreg('+', filepath)
   print('Copied to clipboard: ' .. filepath)
 end, { noremap = true, silent = false, desc = 'Copy relative path to clipboard' })
 
