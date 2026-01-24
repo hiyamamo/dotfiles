@@ -23,6 +23,22 @@ vim.opt.termguicolors = true -- True color を有効化
 vim.opt.list = true         -- 不可視文字を表示
 vim.opt.listchars = { eol = '¬', tab = '▸ ', trail = '.' }
 vim.opt.clipboard = "unnamedplus" -- クリップボードを共有
+
+-- WSL クリップボード設定
+if vim.fn.has("wsl") == 1 then
+  vim.g.clipboard = {
+    name = "WslClipboard",
+    copy = {
+      ["+"] = "clip.exe",
+      ["*"] = "clip.exe",
+    },
+    paste = {
+      ["+"] = 'powershell.exe -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
+      ["*"] = 'powershell.exe -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
+    },
+    cache_enabled = 0,
+  }
+end
 vim.opt.scrolloff = 5       -- カーソル周りの余白
 vim.opt.foldenable = false
 vim.opt.foldlevel = 1
@@ -56,11 +72,18 @@ end, { noremap = true, silent = false, desc = 'Copy relative path to clipboard' 
 
 -- Lazy.nvim セットアップ
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
-    "git", "clone", "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git", lazypath
-  })
+if not (vim.uv or vim.loop).fs_stat(lazypath) then
+  local lazyrepo = "https://github.com/folke/lazy.nvim.git"
+  local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
+  if vim.v.shell_error ~= 0 then
+    vim.api.nvim_echo({
+      { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
+      { out, "WarningMsg" },
+      { "\nPress any key to exit..." },
+    }, true, {})
+    vim.fn.getchar()
+    os.exit(1)
+  end
 end
 vim.opt.rtp:prepend(lazypath)
 
@@ -76,22 +99,33 @@ require("lazy").setup({
 
   {
     "nvim-treesitter/nvim-treesitter",
+    lazy = false,
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = {
-          "ruby",
-          "embedded_template", -- .erb 用
-          "html",
-          "javascript",
-          "typescript",
-          "tsx",
-          "css"
-        },
-        highlight = { enable = true, disable = { "yaml" } },
-        indent = { enable = true, disable = { "ruby"} }
+      local treesitter = require("nvim-treesitter")
+      treesitter.setup()
+
+      -- パーサーをインストール（非同期、既にあればスキップ）
+      local parsers = { "ruby", "embedded_template", "html", "javascript", "typescript", "tsx", "css", "lua" }
+      treesitter.install(parsers)
+
+      -- highlight と indent を有効化
+      local highlight_disabled = { yaml = true }
+      local indent_disabled = { ruby = true }
+
+      vim.api.nvim_create_autocmd("FileType", {
+        pattern = parsers,
+        callback = function()
+          local ft = vim.bo.filetype
+          if not highlight_disabled[ft] then
+            vim.treesitter.start()
+          end
+          if not indent_disabled[ft] then
+            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
       })
-    end
+    end,
   },
   -- Ruby 向けの % キーでのブロック対応強化（do~end, if~end 等）
   { "vim-scripts/ruby-matchit" },
@@ -325,6 +359,10 @@ require("lazy").setup({
       }
     },
   }
+}, {
+  git = {
+    url_format = "https://github.com/%s.git",
+  },
 })
 
 -- カラースキーム設定

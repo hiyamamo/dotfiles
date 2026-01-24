@@ -1,0 +1,70 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository Overview
+
+chezmoi で管理する dotfiles リポジトリ。macOS と WSL2 (Ubuntu) の両環境に対応。
+
+## Commands
+
+```bash
+# 変更をホームディレクトリに適用
+chezmoi apply
+
+# 差分を確認（適用前のプレビュー）
+chezmoi diff
+
+# 特定ファイルのみ適用
+chezmoi apply ~/.gitconfig
+
+# ホームの変更を chezmoi に取り込む
+chezmoi re-add ~/.zshrc
+```
+
+## File Naming Conventions
+
+chezmoi は特殊なファイル名プレフィックスを使用する:
+
+| Prefix | 意味 |
+|--------|------|
+| `dot_` | `.` に変換（例: `dot_zshrc` → `.zshrc`） |
+| `.tmpl` | Go テンプレートとして処理 |
+| `run_after_` | chezmoi apply 後に実行されるスクリプト |
+
+## Template Variables
+
+`.tmpl` ファイルで使用可能な主な変数:
+
+```go
+{{ .chezmoi.os }}              // "darwin" or "linux"
+{{ .chezmoi.homeDir }}         // ホームディレクトリパス
+{{ .chezmoi.kernel.osrelease }} // カーネル情報（WSL判定に使用）
+```
+
+### WSL 判定パターン
+
+```go
+{{- if eq .chezmoi.os "linux" }}
+{{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
+  // WSL 専用の設定
+{{- end }}
+{{- end }}
+```
+
+## Architecture
+
+```
+dot_config/
+├── nvim/          # Neovim 設定（lua ベース、lazy.nvim）
+└── wezterm/       # WezTerm ターミナル設定
+dot_claude/        # Claude Code のグローバル設定（~/.claude/ にデプロイ）
+dot_zshrc.tmpl     # zsh 設定（OS別テンプレート）
+dot_gitconfig.tmpl # git 設定（macOS のみ署名有効）
+run_after_*.sh     # apply 後フック（WSL→Windows 同期など）
+```
+
+## Notes
+
+- wezterm 設定は WSL 側で編集後、`run_after_sync-wezterm-to-windows.sh` が Windows 側に自動コピー
+- `dot_claude/CLAUDE.md` はユーザーのグローバル Claude Code 設定（このファイルとは別）

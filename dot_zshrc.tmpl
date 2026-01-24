@@ -1,5 +1,5 @@
 # If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
 
 # Path to your oh-my-zsh installation.
 export ZSH="{{ .chezmoi.homeDir }}/.oh-my-zsh"
@@ -72,8 +72,21 @@ source $ZSH/oh-my-zsh.sh
 # Compilation flags
 # export ARCHFLAGS="-arch x86_64"
 
-# ssh
-# export SSH_KEY_PATH="~/.ssh/rsa_id"
+{{- if eq .chezmoi.os "linux" }}
+{{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
+# ssh-agent 自動起動（WSL環境のみ、既存のagentがあれば再利用）
+SSH_AGENT_FILE="$HOME/.ssh/agent-env"
+if [ -f "$SSH_AGENT_FILE" ]; then
+  . "$SSH_AGENT_FILE" > /dev/null
+fi
+if [ -z "$SSH_AUTH_SOCK" ] || ! ssh-add -l > /dev/null 2>&1; then
+  eval "$(ssh-agent -s)" > /dev/null
+  echo "export SSH_AUTH_SOCK=$SSH_AUTH_SOCK" > "$SSH_AGENT_FILE"
+  echo "export SSH_AGENT_PID=$SSH_AGENT_PID" >> "$SSH_AGENT_FILE"
+  ssh-add ~/.ssh/id_rsa 2>/dev/null
+fi
+{{- end }}
+{{- end }}
 
 # Set personal aliases, overriding those provided by oh-my-zsh libs,
 # plugins, and themes. Aliases can be placed here, though oh-my-zsh
@@ -91,6 +104,7 @@ alias dc="docker-compose"
 alias peck=peco-git-checkout
 alias nviml="nvim --listen ./tmp/nvim"
 alias gtr="git gtr"
+alias ch="chezmoi"
 
 function peco-git-checkout () {
   local selected_branch=$(git branch "$@" | awk '{print $NF}'  | sed 's/remotes\/origin\///' | sort | uniq | peco)
@@ -141,7 +155,6 @@ fpath=(~/.zsh/completions $fpath)
 autoload -Uz compinit && compinit
 
 # Load git-gtr completions (REQUIRED - must be sourced after compinit)
-source ~/.zsh/completions/_git-gtr
 
 {{- if eq .chezmoi.os "darwin" }}
 # --- TLSインスペクション用カスタムCAの設定 (macOS) ---
@@ -162,4 +175,17 @@ export EDITOR="nvim"
 {{- if eq .chezmoi.os "darwin" }}
 # iTerm2 shell integration (macOS)
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+{{- end }}
+
+{{- if eq .chezmoi.os "linux" }}
+{{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
+# WezTerm OSC 7 - notify current directory for new tab/pane (WSL only)
+_wezterm_osc7() {
+  local win_path=$(wslpath -w "$PWD" | sed 's|\\|/|g')
+  printf '\033]7;file:%s\033\\' "${win_path}"
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _wezterm_osc7
+_wezterm_osc7
+{{- end }}
 {{- end }}
