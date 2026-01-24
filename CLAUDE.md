@@ -67,5 +67,25 @@ run_after_*.sh     # apply 後フック（WSL→Windows 同期など）
 ## Notes
 
 - wezterm 設定は WSL 側で編集後、`run_after_sync-wezterm-to-windows.sh` が Windows 側に自動コピー
+- keyhac 設定も同様に `run_after_sync-keyhac-to-windows.sh` で Windows 側に自動コピー
 - WezTerm は設定ファイルの変更を自動検知して再読み込みする（手動リロード不要）
 - `dot_claude/CLAUDE.md` はユーザーのグローバル Claude Code 設定（このファイルとは別）
+
+## Important: chezmoi 管理下のファイル編集
+
+`~/.claude/` 以下のファイルを編集したい場合、直接編集せずに chezmoi ソースディレクトリ内の `dot_claude/` を編集すること。
+
+| 実際のパス | chezmoi ソース |
+|-----------|---------------|
+| `~/.claude/CLAUDE.md` | `dot_claude/CLAUDE.md` |
+| `~/.claude/commands/` | `dot_claude/commands/` |
+| `~/.claude/hooks/` | `dot_claude/private_hooks/` |
+
+```bash
+# 正しい編集方法
+vim ~/.local/share/chezmoi/dot_claude/CLAUDE.md
+chezmoi apply
+
+# 間違い: 直接編集すると chezmoi apply で上書きされる
+vim ~/.claude/CLAUDE.md  # NG
+```
