@@ -1,11 +1,12 @@
+{{- $is_private := get . "is_private" | default false -}}
 [user]
 	name = hiyamamo
-{{- if .is_private }}
+{{- if $is_private }}
 	email = hiyamamoto.np@gmail.com
 {{- else }}
 	email = hiyamamoto.np@gmail.com
 {{- end }}
-{{- if not .is_private }}
+{{- if not $is_private }}
 	signingkey = ~/.ssh/id_ed25519.pub
 [commit]
 	gpgsign = true
