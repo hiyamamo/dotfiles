@@ -1,4 +1,5 @@
 -- init.lua
+
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
@@ -110,7 +111,7 @@ require("lazy").setup({
       treesitter.install(parsers)
 
       -- highlight と indent を有効化
-      local highlight_disabled = { yaml = true }
+      local highlight_disabled = { yaml = true, rust = true }
       local indent_disabled = { ruby = true }
 
       vim.api.nvim_create_autocmd("FileType", {
@@ -315,7 +316,7 @@ require("lazy").setup({
   {
     'mrcjkb/rustaceanvim',
     version = '^6',
-    lazy = false,  -- このプラグインは既に遅延読み込み対応済み
+    lazy = false,
     ft = { "rust" },
   },
 
