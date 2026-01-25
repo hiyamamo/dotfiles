@@ -74,6 +74,17 @@ run_after_*.sh     # apply 後フック（WSL→Windows 同期など）
 - `dot_claude/CLAUDE.md` はユーザーのグローバル Claude Code 設定（このファイルとは別）
 - **設定ファイルを編集したら、必ず `chezmoi apply` を実行すること**
 
+## chezmoi diff とスクリプトの仕様
+
+`chezmoi diff` はデフォルトで `run_after_` などのスクリプトの内容も表示する。これは「apply 時に実行されるスクリプトの内容」であり、ファイルとして配置されることを意味しない（バグではなく仕様）。
+
+スクリプトを diff 出力から除外するには `~/.config/chezmoi/chezmoi.toml` に以下を追加:
+
+```toml
+[diff]
+exclude = ["scripts"]
+```
+
 ## Important: chezmoi 管理下のファイル編集
 
 `~/.claude/` 以下のファイルを編集したい場合、直接編集せずに chezmoi ソースディレクトリ内の `dot_claude/` を編集すること。
