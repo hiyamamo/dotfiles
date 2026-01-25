@@ -34,7 +34,7 @@ config.window_padding = {
 }
 
 -- Notifications
-config.audible_bell = "Disabled"
+config.audible_bell = "SystemBeep"
 config.visual_bell = {
   fade_in_duration_ms = 75,
   fade_out_duration_ms = 75,
