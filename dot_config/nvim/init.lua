@@ -466,6 +466,20 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   end,
 })
 
+-- chezmoi テンプレートファイル用 filetype 設定
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = { "dot_zshrc.tmpl", "dot_bashrc.tmpl" },
+  callback = function()
+    vim.bo.filetype = "zsh"
+  end,
+})
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = "dot_gitconfig.tmpl",
+  callback = function()
+    vim.bo.filetype = "gitconfig"
+  end,
+})
+
 -- 非アクティブウィンドウ/ペインの背景色を暗くする
 -- Neovim 内の非アクティブウィンドウ用
 -- vim.api.nvim_create_autocmd("ColorScheme", {
