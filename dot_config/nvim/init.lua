@@ -107,11 +107,11 @@ require("lazy").setup({
       treesitter.setup()
 
       -- パーサーをインストール（非同期、既にあればスキップ）
-      local parsers = { "ruby", "embedded_template", "html", "javascript", "typescript", "tsx", "css", "lua", "rust", "toml" }
+      local parsers = { "ruby", "embedded_template", "html", "javascript", "typescript", "tsx", "css", "lua", "toml" }
       treesitter.install(parsers)
 
       -- highlight と indent を有効化
-      local highlight_disabled = { yaml = true, rust = true }
+      local highlight_disabled = { yaml = true }
       local indent_disabled = { ruby = true }
 
       vim.api.nvim_create_autocmd("FileType", {

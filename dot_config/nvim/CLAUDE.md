@@ -97,6 +97,11 @@ Multiple color schemes available:
 - Various Tomorrow themes
 - Hybrid themes
 
+## 設定ルール
+
+- 新しい言語設定を追加する際、LSP などで代替できる場合は treesitter の parser を入れない
+  - 例: Rust は rustaceanvim（rust-analyzer）がセマンティックハイライトとインデントを提供するため、treesitter は不要
+
 ## Architecture Notes
 
 The configuration uses a hybrid approach:
