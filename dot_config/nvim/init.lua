@@ -106,7 +106,7 @@ require("lazy").setup({
       treesitter.setup()
 
       -- パーサーをインストール（非同期、既にあればスキップ）
-      local parsers = { "ruby", "embedded_template", "html", "javascript", "typescript", "tsx", "css", "lua" }
+      local parsers = { "ruby", "embedded_template", "html", "javascript", "typescript", "tsx", "css", "lua", "rust", "toml" }
       treesitter.install(parsers)
 
       -- highlight と indent を有効化
@@ -311,6 +311,29 @@ require("lazy").setup({
     },
     cmd = { "CsvViewEnable", "CsvViewDisable", "CsvViewToggle" },
   },
+  -- Rust 開発環境
+  {
+    'mrcjkb/rustaceanvim',
+    version = '^6',
+    lazy = false,  -- このプラグインは既に遅延読み込み対応済み
+    ft = { "rust" },
+  },
+
+  -- Cargo.toml の依存関係管理
+  {
+    'saecki/crates.nvim',
+    event = { "BufRead Cargo.toml" },
+    dependencies = { "nvim-cmp" },
+    config = function()
+      local crates = require('crates')
+      crates.setup({
+        completion = {
+          cmp = { enabled = true },
+        },
+      })
+    end,
+  },
+
   -- conform.nvim - フォーマッター
   {
     "stevearc/conform.nvim",

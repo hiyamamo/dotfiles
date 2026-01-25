@@ -72,6 +72,7 @@ run_after_*.sh     # apply 後フック（WSL→Windows 同期など）
 - keyhac 設定も同様に `run_after_sync-keyhac-to-windows.sh` で Windows 側に自動コピー
 - WezTerm は設定ファイルの変更を自動検知して再読み込みする（手動リロード不要）
 - `dot_claude/CLAUDE.md` はユーザーのグローバル Claude Code 設定（このファイルとは別）
+- **設定ファイルを編集したら、必ず `chezmoi apply` を実行すること**
 
 ## Important: chezmoi 管理下のファイル編集
 
