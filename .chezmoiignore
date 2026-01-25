@@ -2,3 +2,10 @@
 CLAUDE.md
 README.md
 LICENSE
+
+# macOS では Windows 用の設定・スクリプトを除外
+{{ if eq .chezmoi.os "darwin" }}
+.config/keyhac
+run_after_sync-keyhac-to-windows.sh
+run_after_sync-wezterm-to-windows.sh
+{{ end }}
