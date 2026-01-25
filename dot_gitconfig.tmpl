@@ -1,15 +1,19 @@
 [user]
 	name = hiyamamo
+{{- if .is_private }}
 	email = hiyamamoto.np@gmail.com
-{{- if eq .chezmoi.os "darwin" }}
+{{- else }}
+	email = hiyamamoto.np@gmail.com
+{{- end }}
+{{- if not .is_private }}
 	signingkey = ~/.ssh/id_ed25519.pub
 [commit]
 	gpgsign = true
 [gpg]
 	format = ssh
-{{- end }}
 [core]
 	hooksPath = {{ .chezmoi.homeDir }}/.git-hooks
+{{- end }}
 [alias]
   co = checkout
   br = branch
@@ -24,5 +28,3 @@
 	default = current
 [diff]
   tool = nvimdiff
-[url "ssh://git@github.com"]
-	insteadOf = https://github.com

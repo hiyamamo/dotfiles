@@ -8,6 +8,8 @@ chezmoi で管理する dotfiles リポジトリ。macOS と WSL2 (Ubuntu) の�
 
 ## Commands
 
+`ch` は `chezmoi` のエイリアス。
+
 ```bash
 # 変更をホームディレクトリに適用
 chezmoi apply
