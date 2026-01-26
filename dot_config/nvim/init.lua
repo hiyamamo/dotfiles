@@ -256,6 +256,7 @@ require("lazy").setup({
     config = function()
       require("catppuccin").setup({
         flavour = "frappe",
+        transparent_background = true,
       })
       vim.cmd.colorscheme("catppuccin")
     end
@@ -490,14 +491,14 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 -- })
 -- vim.cmd("highlight NormalNC guibg=#001a24")
 
--- tmux ペイン間移動用
-vim.api.nvim_create_autocmd("FocusLost", {
-  callback = function()
-    vim.cmd("highlight Normal guibg=#292c3c") -- catppuccin frappe mantle (暗め)
-  end,
-})
-vim.api.nvim_create_autocmd("FocusGained", {
-  callback = function()
-    vim.cmd("highlight Normal guibg=#303446") -- catppuccin frappe base (通常背景)
-  end,
-})
+-- tmux ペイン間移動用（透過時は無効）
+-- vim.api.nvim_create_autocmd("FocusLost", {
+--   callback = function()
+--     vim.cmd("highlight Normal guibg=#292c3c") -- catppuccin frappe mantle (暗め)
+--   end,
+-- })
+-- vim.api.nvim_create_autocmd("FocusGained", {
+--   callback = function()
+--     vim.cmd("highlight Normal guibg=#303446") -- catppuccin frappe base (通常背景)
+--   end,
+-- })
