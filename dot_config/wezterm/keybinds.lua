@@ -34,6 +34,50 @@ local function spawn_tab_with_cwd()
   end)
 end
 
+-- Helper: create new workspace with name prompt
+local function create_new_workspace()
+  return wezterm.action_callback(function(window, pane)
+    window:perform_action(
+      act.PromptInputLine({
+        description = wezterm.format({
+          { Foreground = { Color = "#f9e2af" } },
+          { Text = "Enter new workspace name: " },
+        }),
+        action = wezterm.action_callback(function(inner_window, inner_pane, line)
+          if line and #line > 0 then
+            inner_window:perform_action(
+              act.SwitchToWorkspace({ name = line }),
+              inner_pane
+            )
+          end
+        end),
+      }),
+      pane
+    )
+  end)
+end
+
+-- Helper: rename current workspace
+local function rename_workspace()
+  return wezterm.action_callback(function(window, pane)
+    local current = window:active_workspace()
+    window:perform_action(
+      act.PromptInputLine({
+        description = wezterm.format({
+          { Foreground = { Color = "#f9e2af" } },
+          { Text = "Rename workspace '" .. current .. "' to: " },
+        }),
+        action = wezterm.action_callback(function(inner_window, inner_pane, line)
+          if line and #line > 0 then
+            wezterm.mux.rename_workspace(current, line)
+          end
+        end),
+      }),
+      pane
+    )
+  end)
+end
+
 function M.apply(config)
   -- Leader key (Ctrl+a like tmux)
   config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 500 }
@@ -89,6 +133,13 @@ function M.apply(config)
     { key = "7", mods = "LEADER", action = act.ActivateTab(6) },
     { key = "8", mods = "LEADER", action = act.ActivateTab(7) },
     { key = "9", mods = "LEADER", action = act.ActivateTab(8) },
+
+    -- Workspace management (tmux session-like)
+    { key = "s", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "WORKSPACES" }) },
+    { key = "w", mods = "LEADER", action = create_new_workspace() },
+    { key = "$", mods = "LEADER|SHIFT", action = rename_workspace() },
+    { key = "(", mods = "LEADER|SHIFT", action = act.SwitchWorkspaceRelative(-1) },
+    { key = ")", mods = "LEADER|SHIFT", action = act.SwitchWorkspaceRelative(1) },
 
     -- Pane management
     { key = "x", mods = "LEADER", action = act.CloseCurrentPane({ confirm = true }) },
