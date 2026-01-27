@@ -19,7 +19,12 @@ config.color_scheme = "Catppuccin Frappe"
 
 
 -- Font settings (matching iTerm2)
-config.font = wezterm.font("JetBrains Mono", { weight = "Regular" })
+config.font = wezterm.font_with_fallback({
+  { family = "JetBrains Mono", weight = "Regular" },
+  { family = "HackGen" },
+  { family = "Hiragino Kaku Gothic ProN" }, -- macOS fallback
+  { family = "Yu Gothic" }, -- Windows fallback
+})
 config.font_size = 14.0
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" } -- disable ligatures
 
