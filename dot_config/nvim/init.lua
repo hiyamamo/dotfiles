@@ -119,7 +119,7 @@ require("lazy").setup({
         callback = function()
           local ft = vim.bo.filetype
           if not highlight_disabled[ft] then
-            vim.treesitter.start()
+            pcall(vim.treesitter.start)
           end
           if not indent_disabled[ft] then
             vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"

@@ -20,7 +20,7 @@ config.color_scheme = "Catppuccin Frappe"
 
 -- Font settings (matching iTerm2)
 config.font = wezterm.font_with_fallback({
-  { family = "JetBrains Mono", weight = "Regular" },
+  { family = "JetBrainsMono Nerd Font", weight = "Regular" },
   { family = "HackGen" },
   { family = "Hiragino Kaku Gothic ProN" }, -- macOS fallback
   { family = "Yu Gothic" }, -- Windows fallback
