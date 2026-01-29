@@ -113,13 +113,18 @@ require("lazy").setup({
       -- highlight と indent を有効化
       local highlight_disabled = { yaml = true }
       local indent_disabled = { ruby = true }
+      -- filetype → パーサー名のマッピング（一致しないもののみ）
+      local ft_to_parser = { typescriptreact = "tsx", javascriptreact = "jsx" }
+      -- autocmd 用の filetype パターン（パーサー名 + 追加 filetype）
+      local ft_patterns = vim.list_extend(vim.deepcopy(parsers), { "typescriptreact", "javascriptreact" })
 
       vim.api.nvim_create_autocmd("FileType", {
-        pattern = parsers,
+        pattern = ft_patterns,
         callback = function()
           local ft = vim.bo.filetype
+          local lang = ft_to_parser[ft] or ft
           if not highlight_disabled[ft] then
-            pcall(vim.treesitter.start)
+            pcall(vim.treesitter.start, nil, lang)
           end
           if not indent_disabled[ft] then
             vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"

@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-- **設定ファイルを編集したら、必ず `chezmoi apply` を実行すること**
-
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Repository Overview
