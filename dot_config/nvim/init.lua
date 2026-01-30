@@ -216,6 +216,9 @@ require("lazy").setup({
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       require("nvim-tree").setup({
+        renderer = {
+          symlink_destination = false,
+        },
         view = {
           adaptive_size = true,
           side = "left"
