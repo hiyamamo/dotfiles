@@ -80,7 +80,7 @@ end
 
 function M.apply(config)
   -- Leader key (Ctrl+a like tmux)
-  config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 500 }
+  config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 2000 }
 
   -- Key bindings (tmux-like)
   config.keys = {
