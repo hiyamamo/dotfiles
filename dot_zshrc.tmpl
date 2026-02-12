@@ -50,6 +50,7 @@ alias peck=peco-git-checkout
 alias nviml="nvim --listen ./tmp/nvim"
 alias gtr="git gtr"
 alias ch="chezmoi"
+alias j="just"
 
 function peco-git-checkout () {
   local selected_branch=$(git branch "$@" | awk '{print $NF}'  | sed 's/remotes\/origin\///' | sort | uniq | peco)
