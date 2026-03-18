@@ -2,14 +2,33 @@
 description: daily-notesに直接保存する
 argument-hint: [--done|-d] [--thoughts|-t] [--todo] <topic>
 allowed-tools:
+  - Bash
   - Read
   - Write
 ---
 
 # 概要
 
-この会話で行った内容をまとめ、obsidian-vault の daily-notes に直接保存する。
-既にその日のファイルがあれば追記する。
+この会話で行った内容をまとめ、obsidian-vault の daily-notes に保存する。
+Obsidian CLI を優先的に使用する（Obsidian が起動している必要がある）。
+
+# Obsidian CLI
+
+すべてのコマンドに `vault=local` を付与する。
+
+## Daily Notes コマンド
+
+| 操作 | コマンド |
+|------|---------|
+| 今日のノートを読む | `obsidian vault=local daily:read` |
+| 末尾に追記 | `obsidian vault=local daily:append content="..."` |
+| 先頭に追記 | `obsidian vault=local daily:prepend content="..."` |
+| ファイルパス取得 | `obsidian vault=local daily:path` |
+
+## content パラメータの注意
+
+- `\n` で改行、`\t` でタブ
+- 空白を含む値はクォートで囲む: `content="text with spaces"`
 
 # オプション
 
@@ -32,12 +51,25 @@ allowed-tools:
 
 1. 会話のコンテキストから、まとめるべき内容を特定
 2. オプションを解析し、保存先セクションを決定
-3. 今日のファイルパスを決定: `~/obsidian-vault/local/daily-notes/YYYY/mm-DD.md`
-4. Read ツールで既存ファイルを確認
-5. 既存ファイルがあれば内容を読み取り、該当セクションに追記
-6. ファイルが存在しない場合は新規作成（フォーマット参照）
-7. Write ツールで保存
-8. 保存したファイルパスをユーザーに報告
+3. CLI で今日のノートを読み取る:
+   ```bash
+   obsidian vault=local daily:read
+   ```
+4. 既存内容を解析し、該当セクションの位置を特定
+5. 保存方法を決定:
+   - **末尾への単純追記**: `daily:append` を使用
+   - **セクション内への挿入**: `daily:path` でパス取得 → Read → 編集 → Write
+6. 保存したファイルパスをユーザーに報告
+
+## ファイルが存在しない場合
+
+`daily:append` を実行すると、Obsidian が daily note テンプレートを適用して自動作成する。
+
+## CLI でエラーが出た場合（フォールバック）
+
+Obsidian が起動していない場合は、従来の方法で保存する:
+1. `daily:path` が使えないため、`~/obsidian-vault/local/daily-notes/` 配下に保存
+2. ファイルパス形式はユーザーに確認する
 
 # Daily Notes フォーマット
 
