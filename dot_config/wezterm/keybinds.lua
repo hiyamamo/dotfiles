@@ -122,6 +122,28 @@ function M.apply(config)
     { key = "c", mods = "LEADER", action = act.SpawnTab("CurrentPaneDomain") },
     { key = "n", mods = "LEADER", action = act.ActivateTabRelative(1) },
     { key = "p", mods = "LEADER", action = act.ActivateTabRelative(-1) },
+    { key = "<", mods = "LEADER|SHIFT", action = wezterm.action_callback(function(window, pane)
+      local tab = window:active_tab()
+      local idx = tab:tab_id()
+      local tabs = window:mux_window():tabs_with_info()
+      for i, t in ipairs(tabs) do
+        if t.tab:tab_id() == idx and i > 1 then
+          window:perform_action(act.MoveTab(i - 2), pane)
+          break
+        end
+      end
+    end) },
+    { key = ">", mods = "LEADER|SHIFT", action = wezterm.action_callback(function(window, pane)
+      local tab = window:active_tab()
+      local idx = tab:tab_id()
+      local tabs = window:mux_window():tabs_with_info()
+      for i, t in ipairs(tabs) do
+        if t.tab:tab_id() == idx and i < #tabs then
+          window:perform_action(act.MoveTab(i), pane)
+          break
+        end
+      end
+    end) },
 
     -- Tab switching by number
     { key = "1", mods = "LEADER", action = act.ActivateTab(0) },
