@@ -3,3 +3,5 @@ version: 1.0.0
 dependencies:
   apm:
     - hiyamamo/agent-skills/skills/remember
+    - hiyamamo/agent-skills/skills/obsidian
+    - hiyamamo/agent-skills/skills/daily-notes
