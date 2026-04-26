@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if command -v apm >/dev/null 2>&1; then
+  exit 0
+fi
+
+{{ if eq .chezmoi.os "darwin" -}}
+brew install microsoft/apm/apm
+{{- else if eq .chezmoi.os "linux" -}}
+curl -sSL https://aka.ms/apm-unix | sh
+{{- end }}

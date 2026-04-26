@@ -1,0 +1,5 @@
+name: hiyamamo-global
+version: 1.0.0
+dependencies:
+  apm:
+    - hiyamamo/agent-skills/skills/remember

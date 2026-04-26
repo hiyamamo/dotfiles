@@ -1,0 +1,13 @@
+lockfile_version: '1'
+generated_at: '2026-04-26T04:06:56.648239+00:00'
+apm_version: 0.9.2
+dependencies:
+- repo_url: hiyamamo/agent-skills
+  host: github.com
+  resolved_commit: 1623a43f0ca933cc1496ba774d7e924c339fbd47
+  virtual_path: skills/remember
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/remember
+  content_hash: sha256:036dd8949eee168f435fcd8e54587a5af56866a526a3a2b36ea5eb484941660a
