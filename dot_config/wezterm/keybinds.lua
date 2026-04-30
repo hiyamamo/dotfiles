@@ -1,5 +1,6 @@
 local wezterm = require("wezterm")
 local act = wezterm.action
+local resurrect = wezterm.plugin.require("https://github.com/MLFlexer/resurrect.wezterm")
 
 local M = {}
 
@@ -79,6 +80,9 @@ local function rename_workspace()
 end
 
 function M.apply(config)
+  -- Periodic auto-save of workspace state (every 15 minutes by default)
+  resurrect.state_manager.periodic_save()
+
   -- Leader key (Ctrl+a like tmux)
   config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 2000 }
 
@@ -162,6 +166,50 @@ function M.apply(config)
     { key = "$", mods = "LEADER|SHIFT", action = rename_workspace() },
     { key = "(", mods = "LEADER|SHIFT", action = act.SwitchWorkspaceRelative(-1) },
     { key = ")", mods = "LEADER|SHIFT", action = act.SwitchWorkspaceRelative(1) },
+
+    -- Workspace save/restore (resurrect.wezterm)
+    {
+      key = "S",
+      mods = "LEADER|SHIFT",
+      action = wezterm.action_callback(function(_win, _pane)
+        resurrect.state_manager.save_state(resurrect.workspace_state.get_workspace_state())
+      end),
+    },
+    {
+      key = "R",
+      mods = "LEADER|SHIFT",
+      action = wezterm.action_callback(function(win, pane)
+        resurrect.fuzzy_loader.fuzzy_load(win, pane, function(id, _label)
+          local type = string.match(id, "^([^/]+)")
+          id = string.match(id, "([^/]+)$")
+          id = string.match(id, "(.+)%..+$")
+          local opts = {
+            window = win:mux_window(),
+            relative = true,
+            restore_text = true,
+            on_pane_restore = resurrect.tab_state.default_on_pane_restore,
+          }
+          if type == "workspace" then
+            local state = resurrect.state_manager.load_state(id, "workspace")
+            resurrect.workspace_state.restore_workspace(state, opts)
+          end
+        end)
+      end),
+    },
+    {
+      key = "D",
+      mods = "LEADER|SHIFT",
+      action = wezterm.action_callback(function(win, pane)
+        resurrect.fuzzy_loader.fuzzy_load(win, pane, function(id)
+          resurrect.state_manager.delete_state(id)
+        end, {
+          title = "Delete State",
+          description = "Select State to Delete and press Enter = accept, Esc = cancel, / = filter",
+          fuzzy_description = "Search State to Delete: ",
+          is_delete_state = true,
+        })
+      end),
+    },
 
     -- Pane management
     { key = "x", mods = "LEADER", action = act.CloseCurrentPane({ confirm = true }) },
