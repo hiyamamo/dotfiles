@@ -27,6 +27,7 @@ def configure(keymap):
             "pwsh.exe",
             "LeagueClientUx.exe",
             "League of Legends.exe",
+            "Overwatch.exe",
         ]
 
         def is_emacs_target(wnd):
