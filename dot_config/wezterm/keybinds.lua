@@ -89,7 +89,8 @@ function M.apply(config)
   -- Key bindings (tmux-like)
   config.keys = {
     -- Shift+Enter for newline (Claude Code support)
-    { key = "Enter", mods = "SHIFT", action = act.SendString("\x1b[13;2u") },
+    -- Alt+Enter (ESC + CR) を送る。tmux の extended-keys に依存しない。
+    { key = "Enter", mods = "SHIFT", action = act.SendString("\x1b\r") },
 
     -- Send Ctrl+a to terminal with Leader + Ctrl+a
     { key = "a", mods = "LEADER|CTRL", action = act.SendKey({ key = "a", mods = "CTRL" }) },
