@@ -1,0 +1,82 @@
+# herdr configuration
+# 管理: chezmoi (dot_config/herdr/config.toml → ~/.config/herdr/config.toml)
+# 反映: `chezmoi apply` 後、herdr 内で `prefix+shift+r` か
+#       ターミナルで `herdr server reload-config` を実行。
+# 参考: https://herdr.dev/docs/configuration/
+
+[keys]
+# tmux 時代の C-a prefix を継承
+prefix = "ctrl+a"
+
+# tmux 慣習の detach: prefix+d (herdr デフォルトは prefix+q)
+detach = "prefix+d"
+
+# tmux の rename-window (prefix+,) を追加バインド
+rename_tab = ["prefix+shift+t", "prefix+comma"]
+
+# tmux の kill-window (prefix+&) を追加バインド
+close_tab = ["prefix+shift+x", "prefix+&"]
+
+# tmux の rename-session (prefix+$) を追加バインド
+rename_workspace = ["prefix+shift+w", "prefix+$"]
+
+# tmux の last-pane (prefix+;)
+last_pane = "prefix+;"
+
+# workspace 移動: pane 移動の j/k に ctrl を足す (サイドバー縦並びに対応して j=下=next)
+# ctrl+a 押しっぱなしから流れで押せる
+next_workspace = "prefix+ctrl+j"
+previous_workspace = "prefix+ctrl+k"
+
+# agent 移動: タブ移動 n/p の ctrl 版
+next_agent = "prefix+ctrl+n"
+previous_agent = "prefix+ctrl+p"
+
+# tmux pain-control 慣習の分割キー (縦線=左右分割 / 横線=上下分割)
+# | と \ = 左右分割、- と _ = 上下分割
+split_vertical = ["prefix+v", "prefix+|", "prefix+backslash"]
+split_horizontal = ["prefix+minus", "prefix+_"]
+
+[theme]
+# tmux では Catppuccin Frappe を使用していたため継承
+name = "catppuccin"
+auto_switch = true
+dark_name = "catppuccin"
+light_name = "catppuccin-latte"
+
+[terminal]
+# tmux の new-window で継承していた cwd を herdr でも継承
+new_cwd = "follow"
+
+[ui]
+# サイドバー幅のドラッグリサイズ上限 (デフォルト 36 だと上限に張り付いて広げられない)
+sidebar_max_width = 60
+mouse_capture = true          # tmux: set -g mouse on
+redraw_on_focus_gained = true # tmux: set -g focus-events on
+pane_borders = true
+pane_gaps = true
+prompt_new_tab_name = false
+
+# 既存 config.toml から継承
+agent_panel_sort = "spaces"
+
+# tmux visual-activity 相当: バックグラウンドで通知
+# terminal = 外側ターミナル (WezTerm) にデスクトップ通知を委譲
+[ui.toast]
+delivery = "terminal"
+delay_seconds = 1
+
+[ui.toast.herdr]
+position = "bottom-right"
+
+[ui.toast.clipboard]
+enabled = true
+position = "bottom-center"
+
+[session]
+# tmux-resurrect 相当: セッション復元時にエージェントも再開
+resume_agents_on_restore = true
+
+[advanced]
+# tmux history-limit 相当 (10MiB)
+scrollback_limit_bytes = 10485760
