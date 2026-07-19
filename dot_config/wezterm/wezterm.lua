@@ -28,6 +28,10 @@ config.font = wezterm.font_with_fallback({
 config.font_size = 14.0
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" } -- disable ligatures
 
+-- IME 入力を有効化（デフォルト値だが意図を明示）
+-- 表示が乱れる場合は ime_preedit_rendering = "System" を試す
+config.use_ime = true
+
 -- Window settings
 config.window_decorations = "TITLE | RESIZE"
 config.scrollback_lines = 10000

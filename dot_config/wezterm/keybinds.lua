@@ -255,36 +255,35 @@ function M.apply(config)
     },
   }
 
-  -- Cmd+Click to open URLs
+  -- Cmd+Click (mac) / Alt+Click (Windows) to open URLs
+  -- Windows では keyhac で CMD 相当を Alt に割り当てているため、リンクも Alt+Click で開く
   -- NOTE: Up イベントだけバインドすると WezTerm のデフォルト Up 動作（選択確定など）と
   -- 競合して意図せず選択が走る。Down も Nop でつぶしておく必要がある。
   -- https://wezfurlong.org/wezterm/config/mouse.html#gotcha-on-binding-an-up-event-only
-  config.mouse_bindings = {
-    -- 通常時（シェル等、マウス取得していないアプリ）
-    {
-      event = { Down = { streak = 1, button = "Left" } },
-      mods = "CMD",
-      action = act.Nop,
-    },
-    {
-      event = { Up = { streak = 1, button = "Left" } },
-      mods = "CMD",
-      action = act.OpenLinkAtMouseCursor,
-    },
-    -- マウス取得中のアプリ（tmux/neovim 等）でも CMD+Click を WezTerm 側で処理
-    {
-      event = { Down = { streak = 1, button = "Left" } },
-      mods = "CMD",
-      action = act.Nop,
-      mouse_reporting = true,
-    },
-    {
-      event = { Up = { streak = 1, button = "Left" } },
-      mods = "CMD",
-      action = act.OpenLinkAtMouseCursor,
-      mouse_reporting = true,
-    },
-  }
+  local link_mods = { "CMD" }
+  if is_windows then
+    table.insert(link_mods, "ALT")
+  end
+
+  config.mouse_bindings = {}
+  for _, mods in ipairs(link_mods) do
+    -- mouse_reporting = false: 通常時（シェル等、マウス取得していないアプリ）
+    -- mouse_reporting = true: マウス取得中のアプリ（tmux/neovim 等）でも WezTerm 側で処理
+    for _, reporting in ipairs({ false, true }) do
+      table.insert(config.mouse_bindings, {
+        event = { Down = { streak = 1, button = "Left" } },
+        mods = mods,
+        action = act.Nop,
+        mouse_reporting = reporting,
+      })
+      table.insert(config.mouse_bindings, {
+        event = { Up = { streak = 1, button = "Left" } },
+        mods = mods,
+        action = act.OpenLinkAtMouseCursor,
+        mouse_reporting = reporting,
+      })
+    end
+  end
 end
 
 return M
