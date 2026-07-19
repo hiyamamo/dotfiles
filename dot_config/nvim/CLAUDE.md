@@ -86,8 +86,7 @@ Leader key: `<Space>`
 ## Docker Integration
 
 The configuration includes Docker-specific settings for RuboCop:
-- RuboCop executable path: `/Users/yamamoto/projects/myproject/bin/rubocop`
-- Path mapping for Docker containers: `/Users/yamamoto/projects/myproject/volumes/app` → `/app`
+- RuboCop executable path and container path mappings are project-specific and configured per project
 
 ## Color Schemes
 

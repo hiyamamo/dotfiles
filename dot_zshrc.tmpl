@@ -101,21 +101,10 @@ autoload -Uz compinit && compinit
 
 # Load git-gtr completions (REQUIRED - must be sourced after compinit)
 
-{{- if eq .chezmoi.os "darwin" }}
-# --- TLSインスペクション用カスタムCAの設定 (macOS) ---
-export MY_CUSTOM_CA_PATH="$HOMEBREW_PREFIX/etc/openssl@3/certs"
-export MY_CUSTOM_CA_FILE="$MY_CUSTOM_CA_PATH/custom-root-ca.pem"
-
-# 各ツール向けの環境変数に同じパスを設定
-export SSL_CERT_DIR="$MY_CUSTOM_CA_PATH"
-export CAPATH="$MY_CUSTOM_CA_PATH"
-export NODE_EXTRA_CA_CERTS="$MY_CUSTOM_CA_FILE"
-export REQUESTS_CA_BUNDLE="$MY_CUSTOM_CA_FILE"
-export CURL_CA_BUNDLE="$MY_CUSTOM_CA_FILE"
-export JIRA_EMAIL="hiyamamoto.np@gmail.com"
-{{- end }}
-
 export EDITOR="nvim"
+
+# Disable terminal flow control (Ctrl+S/Ctrl+Q) so WezTerm leader (Ctrl+q) works
+stty -ixon
 
 {{- if eq .chezmoi.os "darwin" }}
 export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"
@@ -138,3 +127,5 @@ add-zsh-hook chpwd _wezterm_osc7
 _wezterm_osc7
 {{- end }}
 {{- end }}
+
+eval "$(zoxide init zsh)"
