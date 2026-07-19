@@ -1,0 +1,9 @@
+shell = "zsh"
+
+# コマンド入力中に履歴からグレー表示でサジェスト（→ で確定）
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+
+# コマンドラインのシンタックスハイライト（最後に読み込むこと）
+[plugins.zsh-syntax-highlighting]
+github = "zsh-users/zsh-syntax-highlighting"

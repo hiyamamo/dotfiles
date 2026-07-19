@@ -1,25 +1,93 @@
-# If you come from bash you might have to change your $PATH.
-export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
+# --- PATH / 基本設定 ---
+export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:/usr/local/sbin:$PATH"
+export EDITOR="nvim"
 
-# Path to your oh-my-zsh installation.
-export ZSH="{{ .chezmoi.homeDir }}/.oh-my-zsh"
+{{- if eq .chezmoi.os "darwin" }}
+export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
+export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"
+export AWS_CA_BUNDLE=/private/etc/ssl/cert.pem
+{{- end }}
 
-# Set name of the theme to load. Optionally, if you set this to "random"
-# it'll load a random theme each time that oh-my-zsh is loaded.
-# See https://github.com/robbyrussell/oh-my-zsh/wiki/Themes
-ZSH_THEME="muse"
+# --- 履歴 ---
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history          # 端末間で履歴を共有
+setopt hist_ignore_all_dups   # 重複する履歴は古い方を削除
+setopt hist_ignore_space      # スペース始まりのコマンドは記録しない
+setopt hist_reduce_blanks     # 余分な空白を詰めて記録
+setopt auto_cd                # ディレクトリ名だけで cd
+setopt interactive_comments   # コマンドラインでも # コメントを許可
 
-# Which plugins would you like to load? (plugins can be found in ~/.oh-my-zsh/plugins/*)
-# Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-plugins=(git)
+# --- キーバインド ---
+# EDITOR=nvim だと zsh が vi モードになってしまうため emacs モードを明示
+bindkey -e
 
-source $ZSH/oh-my-zsh.sh
+# --- mise（各種ツールはこれ以降で PATH に入る）---
+eval "$(mise activate zsh)"
+
+# --- 補完 ---
+fpath=(~/.zsh/completion ~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit -i
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'  # 小文字入力で大文字にもマッチ
+
+# --- プラグイン (sheldon) ---
+eval "$(sheldon source)"
+
+# --- fzf（Ctrl+R: 履歴 / Ctrl+T: ファイル / Alt+C: cd）---
+source <(fzf --zsh)
+
+# --- zoxide / direnv ---
+eval "$(zoxide init zsh)"
+eval "$(direnv hook zsh)"
+
+# --- プロンプト (starship) ---
+eval "$(starship init zsh)"
+
+# --- エイリアス ---
+alias zshconfig="vim ~/.zshrc"
+alias gitconfig="vim ./.git/config"
+alias ssh="TERM=xterm ssh"
+alias dc="docker-compose"
+alias nviml="nvim --listen ./tmp/nvim"
+alias gtr="git gtr"
+alias ch="chezmoi"
+alias j="just"
+alias ls="eza"
+alias ll="eza -l --git"
+alias la="eza -la --git"
+
+# --- fzf 連携関数 ---
+# ブランチを選んで checkout（旧 peco-git-checkout）
+function fzf-git-checkout () {
+  local selected_branch=$(git branch "$@" | awk '{print $NF}' | sed 's|remotes/origin/||' | sort -u \
+    | fzf --preview 'git log --oneline --color=always -20 {}')
+  if [ -n "$selected_branch" ]; then
+    git checkout "${selected_branch}"
+  fi
+}
+alias peck=fzf-git-checkout
+
+# ghq 管理下のリポジトリへ移動（Ctrl+]）
+function fzf-src () {
+  local selected_dir=$(ghq list -p | fzf --query "$LBUFFER")
+  if [ -n "$selected_dir" ]; then
+    BUFFER="cd ${selected_dir}"
+    zle accept-line
+  fi
+  zle reset-prompt
+}
+zle -N fzf-src
+bindkey '^]' fzf-src
+
+# WezTerm の leader (Ctrl+q) を使えるようフロー制御を無効化
+stty -ixon
 
 {{- if eq .chezmoi.os "linux" }}
 {{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
-# ssh-agent 自動起動（WSL環境のみ、既存のagentがあれば再利用）
+
+# --- WSL 専用設定 ---
+# ssh-agent 自動起動（既存の agent があれば再利用）
 SSH_AGENT_FILE="$HOME/.ssh/agent-env"
 if [ -f "$SSH_AGENT_FILE" ]; then
   . "$SSH_AGENT_FILE" > /dev/null
@@ -30,94 +98,12 @@ if [ -z "$SSH_AUTH_SOCK" ] || ! ssh-add -l > /dev/null 2>&1; then
   echo "export SSH_AGENT_PID=$SSH_AGENT_PID" >> "$SSH_AGENT_FILE"
   ssh-add ~/.ssh/id_rsa 2>/dev/null
 fi
-{{- end }}
-{{- end }}
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-alias zshconfig="vim ~/.zshrc"
-alias gitconfig="vim ./.git/config"
-alias ohmyzsh="vim ~/.oh-my-zsh"
-alias ssh="TERM=xterm ssh"
-alias ohmyzsh="mate ~/.oh-my-zsh"
-alias dc="docker-compose"
-alias peck=peco-git-checkout
-alias nviml="nvim --listen ./tmp/nvim"
-alias gtr="git gtr"
-alias ch="chezmoi"
-alias j="just"
-
-function peco-git-checkout () {
-  local selected_branch=$(git branch "$@" | awk '{print $NF}'  | sed 's/remotes\/origin\///' | sort | uniq | peco)
-  if [ -n "$selected_branch" ]; then
-    git checkout ${selected_branch}
-  fi
-}
-
-function peco-src () {
-  local selected_dir=$(ghq list -p | peco --query "$LBUFFER")
-  if [ -n "$selected_dir" ]; then
-    BUFFER="cd ${selected_dir}"
-    zle accept-line
-  fi
-}
-zle -N peco-src
-bindkey '^]' peco-src
-export PATH="/usr/local/sbin:$PATH"
-fpath=(~/.zsh/completion $fpath)
-autoload -Uz compinit && compinit -i
-
-function peco-history-selection() {
-{{- if eq .chezmoi.os "darwin" }}
-    BUFFER=`history -n 1 | tail -r  | awk '!a[$0]++' | peco`
-{{- else }}
-    BUFFER=`history -n 1 | tac | awk '!a[$0]++' | peco`
-{{- end }}
-    CURSOR=$#BUFFER
-    zle reset-prompt
-}
-
-zle -N peco-history-selection
-bindkey '^R' peco-history-selection
-
-eval "$(mise activate zsh)"
-eval "$(direnv hook zsh)"
-
-{{- if eq .chezmoi.os "darwin" }}
-export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
-{{- end }}
-
-# ローカル設定を読み込む（存在する場合のみ）
-[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-
-# Enable completions
-fpath=(~/.zsh/completions $fpath)
-autoload -Uz compinit && compinit
-
-# Load git-gtr completions (REQUIRED - must be sourced after compinit)
-
-export EDITOR="nvim"
-
-# Disable terminal flow control (Ctrl+S/Ctrl+Q) so WezTerm leader (Ctrl+q) works
-stty -ixon
-
-{{- if eq .chezmoi.os "darwin" }}
-export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"
-export AWS_CA_BUNDLE=/private/etc/ssl/cert.pem
-{{- end }}
-
-{{- if eq .chezmoi.os "linux" }}
-{{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
-# WSL clipboard (Mac-like pbcopy/pbpaste)
+# クリップボード（Mac 風の pbcopy/pbpaste）
 alias pbcopy='clip.exe'
 alias pbpaste='powershell.exe -command "Get-Clipboard"'
 
-# WezTerm OSC 7 - notify current directory for new tab/pane (WSL only)
+# WezTerm OSC 7 - 新規タブ/ペインにカレントディレクトリを引き継ぐ
 _wezterm_osc7() {
   local win_path=$(wslpath -w "$PWD" | sed 's|\\|/|g')
   printf '\033]7;file:%s\033\\' "${win_path}"
@@ -128,4 +114,5 @@ _wezterm_osc7
 {{- end }}
 {{- end }}
 
-eval "$(zoxide init zsh)"
+# ローカル設定を読み込む（存在する場合のみ）
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

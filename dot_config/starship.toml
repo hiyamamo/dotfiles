@@ -1,0 +1,78 @@
+# Starship プロンプト設定
+# https://starship.rs/config/
+
+# ディレクトリはホームからのフルパスを表示
+[directory]
+truncation_length = 0
+truncate_to_repo = false
+
+# 言語ランタイムのバージョン表示はすべて無効化
+[golang]
+disabled = true
+
+[nodejs]
+disabled = true
+
+[python]
+disabled = true
+
+[rust]
+disabled = true
+
+[ruby]
+disabled = true
+
+[java]
+disabled = true
+
+[kotlin]
+disabled = true
+
+[php]
+disabled = true
+
+[lua]
+disabled = true
+
+[dart]
+disabled = true
+
+[elixir]
+disabled = true
+
+[erlang]
+disabled = true
+
+[haskell]
+disabled = true
+
+[scala]
+disabled = true
+
+[swift]
+disabled = true
+
+[zig]
+disabled = true
+
+[c]
+disabled = true
+
+[cmake]
+disabled = true
+
+[deno]
+disabled = true
+
+[bun]
+disabled = true
+
+[dotnet]
+disabled = true
+
+[perl]
+disabled = true
+
+# package.json や Cargo.toml のプロジェクトバージョン表示（📦）も無効化
+[package]
+disabled = true
