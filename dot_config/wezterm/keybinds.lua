@@ -83,8 +83,8 @@ function M.apply(config)
   -- Periodic auto-save of workspace state (every 15 minutes by default)
   resurrect.state_manager.periodic_save()
 
-  -- Leader key (Ctrl+a like tmux)
-  config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 2000 }
+  -- Leader key (Ctrl+q)
+  config.leader = { key = "q", mods = "CTRL", timeout_milliseconds = 2000 }
 
   -- Key bindings (tmux-like)
   config.keys = {
@@ -92,8 +92,24 @@ function M.apply(config)
     -- Alt+Enter (ESC + CR) を送る。tmux の extended-keys に依存しない。
     { key = "Enter", mods = "SHIFT", action = act.SendString("\x1b\r") },
 
-    -- Send Ctrl+a to terminal with Leader + Ctrl+a
-    { key = "a", mods = "LEADER|CTRL", action = act.SendKey({ key = "a", mods = "CTRL" }) },
+    -- CMD+c: WezTerm 側に選択があればクリップボードへコピー（デフォルト動作）、
+    -- なければキーをアプリに透過する。Claude Code 等マウス取得中の TUI では
+    -- 選択が TUI 内部にあるため、meta+c (ESC c) として届けて TUI 側のコピーを発火させる。
+    {
+      key = "c",
+      mods = "CMD",
+      action = wezterm.action_callback(function(window, pane)
+        local sel = window:get_selection_text_for_pane(pane)
+        if sel and #sel > 0 then
+          window:perform_action(act.CopyTo("Clipboard"), pane)
+        else
+          window:perform_action(act.SendKey({ key = "c", mods = "ALT" }), pane)
+        end
+      end),
+    },
+
+    -- Send Ctrl+q to terminal with Leader + Ctrl+q
+    { key = "q", mods = "LEADER|CTRL", action = act.SendKey({ key = "q", mods = "CTRL" }) },
 
     -- Pane splitting (tmux-pain-control style)
     { key = "|", mods = "LEADER|SHIFT", action = split_with_cwd("horizontal") },
@@ -240,11 +256,33 @@ function M.apply(config)
   }
 
   -- Cmd+Click to open URLs
+  -- NOTE: Up イベントだけバインドすると WezTerm のデフォルト Up 動作（選択確定など）と
+  -- 競合して意図せず選択が走る。Down も Nop でつぶしておく必要がある。
+  -- https://wezfurlong.org/wezterm/config/mouse.html#gotcha-on-binding-an-up-event-only
   config.mouse_bindings = {
+    -- 通常時（シェル等、マウス取得していないアプリ）
+    {
+      event = { Down = { streak = 1, button = "Left" } },
+      mods = "CMD",
+      action = act.Nop,
+    },
     {
       event = { Up = { streak = 1, button = "Left" } },
       mods = "CMD",
       action = act.OpenLinkAtMouseCursor,
+    },
+    -- マウス取得中のアプリ（tmux/neovim 等）でも CMD+Click を WezTerm 側で処理
+    {
+      event = { Down = { streak = 1, button = "Left" } },
+      mods = "CMD",
+      action = act.Nop,
+      mouse_reporting = true,
+    },
+    {
+      event = { Up = { streak = 1, button = "Left" } },
+      mods = "CMD",
+      action = act.OpenLinkAtMouseCursor,
+      mouse_reporting = true,
     },
   }
 end

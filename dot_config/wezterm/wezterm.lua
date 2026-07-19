@@ -54,6 +54,9 @@ config.window_frame = {
   font_size = 16.0,
 }
 
+-- Hyperlink rules (URL 検出: ホバーで下線表示 & CMD+Click で開く対象)
+config.hyperlink_rules = wezterm.default_hyperlink_rules()
+
 -- Keybindings (leader, keys, key_tables, mouse_bindings)
 keybinds.apply(config)
 
