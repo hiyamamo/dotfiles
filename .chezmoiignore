@@ -3,9 +3,13 @@ CLAUDE.md
 README.md
 LICENSE
 
+# apm が自動生成するロックファイル（apply のたびに再生成され差分になる）
+.apm/apm.lock.yaml
+
 # macOS では Windows 用の設定・スクリプトを除外
+# ※ .chezmoiignore はターゲット名でマッチするため run_after_ プレフィックスは付けない
 {{ if eq .chezmoi.os "darwin" }}
 .config/keyhac
-run_after_sync-keyhac-to-windows.sh
-run_after_sync-wezterm-to-windows.sh
+sync-keyhac-to-windows.sh
+sync-wezterm-to-windows.sh
 {{ end }}

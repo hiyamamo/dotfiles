@@ -2,6 +2,8 @@ name: hiyamamo-global
 version: 1.0.0
 dependencies:
   apm:
-    - hiyamamo/agent-skills/skills/remember#83d6f51
-    - hiyamamo/agent-skills/skills/obsidian#83d6f51
-    - hiyamamo/agent-skills/skills/daily-notes#83d6f51
+  - hiyamamo/agent-skills/skills/remember#83d6f51
+  - hiyamamo/agent-skills/skills/obsidian#83d6f51
+  - hiyamamo/agent-skills/skills/daily-notes#83d6f51
+  - hiyamamo/ws-dev/skills/ws-dev-cli
+  - hiyamamo/ws-dev/skills/ws-dev-logs

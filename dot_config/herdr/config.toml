@@ -4,6 +4,9 @@
 #       ターミナルで `herdr server reload-config` を実行。
 # 参考: https://herdr.dev/docs/configuration/
 
+# 初回起動時のオンボーディングをスキップ（herdr が自動で書き込む値）
+onboarding = false
+
 [keys]
 # tmux 時代の C-a prefix を継承
 prefix = "ctrl+a"
