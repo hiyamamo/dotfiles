@@ -87,16 +87,13 @@ stty -ixon
 {{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
 
 # --- WSL 専用設定 ---
-# ssh-agent 自動起動（既存の agent があれば再利用）
-SSH_AGENT_FILE="$HOME/.ssh/agent-env"
-if [ -f "$SSH_AGENT_FILE" ]; then
-  . "$SSH_AGENT_FILE" > /dev/null
-fi
-if [ -z "$SSH_AUTH_SOCK" ] || ! ssh-add -l > /dev/null 2>&1; then
-  eval "$(ssh-agent -s)" > /dev/null
-  echo "export SSH_AUTH_SOCK=$SSH_AUTH_SOCK" > "$SSH_AGENT_FILE"
-  echo "export SSH_AGENT_PID=$SSH_AGENT_PID" >> "$SSH_AGENT_FILE"
-  ssh-add ~/.ssh/id_rsa 2>/dev/null
+# ssh-agent 自動起動（固定ソケットで再利用。鍵は初回 ssh 時に AddKeysToAgent が登録）
+export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+ssh-add -l > /dev/null 2>&1
+if [ $? -eq 2 ]; then
+  # exit 2 = agent に接続不可（鍵未登録の exit 1 では新規起動しない）
+  rm -f "$SSH_AUTH_SOCK"
+  eval "$(ssh-agent -a "$SSH_AUTH_SOCK")" > /dev/null
 fi
 
 # クリップボード（Mac 風の pbcopy/pbpaste）
