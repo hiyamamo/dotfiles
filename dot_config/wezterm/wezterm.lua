@@ -65,7 +65,12 @@ config.hyperlink_rules = wezterm.default_hyperlink_rules()
 -- Keybindings (leader, keys, key_tables, mouse_bindings)
 keybinds.apply(config)
 
-config.window_background_opacity = 0.9
-config.macos_window_background_blur = 20
+-- Windows (WSL) では透過させない
+if wezterm.target_triple:find("windows") then
+  config.window_background_opacity = 1.0
+else
+  config.window_background_opacity = 0.9
+  config.macos_window_background_blur = 20
+end
 
 return config
