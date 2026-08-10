@@ -111,6 +111,9 @@ fi
 alias pbcopy='clip.exe'
 alias pbpaste='powershell.exe -command "Get-Clipboard"'
 
+# Mac 風の open（wslu の wslview で Windows 側の既定アプリで開く）
+alias open='wslview'
+
 # WezTerm OSC 7 - 新規タブ/ペインにカレントディレクトリを引き継ぐ
 _wezterm_osc7() {
   local win_path=$(wslpath -w "$PWD" | sed 's|\\|/|g')
