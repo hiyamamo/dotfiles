@@ -31,6 +31,7 @@ config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" } -- disable ligatures
 -- IME 入力を有効化（デフォルト値だが意図を明示）
 -- 表示が乱れる場合は ime_preedit_rendering = "System" を試す
 config.use_ime = true
+config.debug_key_events = true -- TODO: Ctrl+] 調査用、解決したら削除
 
 -- Window settings
 config.window_decorations = "TITLE | RESIZE"

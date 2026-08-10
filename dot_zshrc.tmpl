@@ -68,7 +68,7 @@ function fzf-git-checkout () {
 }
 alias peck=fzf-git-checkout
 
-# ghq 管理下のリポジトリへ移動（Ctrl+]）
+# ghq 管理下のリポジトリへ移動（Ctrl+G）
 function fzf-src () {
   local selected_dir=$(ghq list -p | fzf --query "$LBUFFER")
   if [ -n "$selected_dir" ]; then
@@ -78,7 +78,7 @@ function fzf-src () {
   zle reset-prompt
 }
 zle -N fzf-src
-bindkey '^]' fzf-src
+bindkey '^g' fzf-src
 
 # WezTerm の leader (Ctrl+q) を使えるようフロー制御を無効化
 stty -ixon
