@@ -83,6 +83,17 @@ bindkey '^g' fzf-src
 # WezTerm の leader (Ctrl+q) を使えるようフロー制御を無効化
 stty -ixon
 
+# --- herdr 連携 ---
+# tab 名を cwd（ディレクトリ名）に自動追従させる
+if [[ -n "$HERDR_TAB_ID" ]]; then
+  _herdr_tab_follow_cwd() {
+    herdr tab rename "$HERDR_TAB_ID" "${PWD:t}" &>/dev/null &!
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook chpwd _herdr_tab_follow_cwd
+  _herdr_tab_follow_cwd  # シェル起動時にも一度反映
+fi
+
 {{- if eq .chezmoi.os "linux" }}
 {{- if contains "microsoft" (lower .chezmoi.kernel.osrelease) }}
 
