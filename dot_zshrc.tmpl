@@ -80,6 +80,27 @@ function fzf-src () {
 zle -N fzf-src
 bindkey '^]' fzf-src
 
+# --- ghtkn ---
+# 常用する App をまとめて認証しなおす。
+# refresh token を有効にすると ghtkn auth が device flow に落ちず、SAML SSO の
+# 認可を取り直せない（revoke するまで復旧できない）ため、agent は
+# --enable-refresh なしで unlock し、8h ごとにこの関数を叩く運用にしている。
+function ghtkn-auth-all () {
+  local -a apps=()
+  local app
+  for app in "$GHTKN_APP" "$GHTKN_GIT_APP"; do
+    [[ -n "$app" && -z "${apps[(r)$app]}" ]] && apps+=("$app")
+  done
+  if (( ${#apps} == 0 )); then
+    echo "ghtkn-auth-all: GHTKN_APP / GHTKN_GIT_APP が未設定です" >&2
+    return 1
+  fi
+  for app in $apps; do
+    echo "==> ghtkn auth ${app}"
+    ghtkn auth -p "$app" || return
+  done
+}
+
 # WezTerm の leader (Ctrl+q) を使えるようフロー制御を無効化
 stty -ixon
 
