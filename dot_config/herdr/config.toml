@@ -63,11 +63,14 @@ prompt_new_tab_name = false
 # 既存 config.toml から継承
 agent_panel_sort = "spaces"
 
-# tmux visual-activity 相当: バックグラウンドで通知
-# terminal = 外側ターミナル (WezTerm) にデスクトップ通知を委譲
+# エージェントの完了・入力待ちの通知は出さない
+# (Monitor の張り直しなど、人が見る必要のない待機への戻りでも鳴るため)
 [ui.toast]
-delivery = "terminal"
+delivery = "off"
 delay_seconds = 1
+
+[ui.sound]
+enabled = false
 
 [ui.toast.herdr]
 position = "bottom-right"
