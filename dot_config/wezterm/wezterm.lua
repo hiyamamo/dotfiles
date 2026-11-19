@@ -25,7 +25,7 @@ config.font = wezterm.font_with_fallback({
   { family = "Hiragino Kaku Gothic ProN" }, -- macOS fallback
   { family = "Yu Gothic" }, -- Windows fallback
 })
-config.font_size = 14.0
+config.font_size = 15.0
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" } -- disable ligatures
 
 -- IME 入力を有効化（デフォルト値だが意図を明示）
