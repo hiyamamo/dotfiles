@@ -1,0 +1,53 @@
+[tools]
+bat = "latest"
+chezmoi = "latest"
+delta = "latest"
+direnv = "latest"
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+ghq = "latest"
+ghtkn = "latest"
+"github:hiyamamo/claude-statusline" = "latest"
+gitleaks = "latest"
+glow = "latest"
+go = "latest"
+hunk = "latest"
+jq = "latest"
+node = "24.22.1"
+ripgrep = "latest"
+ruby = "3.3"
+sheldon = "latest"
+starship = "latest"
+zoxide = "latest"
+
+[env]
+# ~/bin のラッパー（gh → ghtkn 等）を mise 管理ツールより優先する
+_.path = ["{{ "{{env.HOME}}" }}/bin"]
+
+# 環境固有の設定（tools・env など）は ~/.config/mise/conf.d/*.toml に置く（chezmoi 管理外）
+
+[settings]
+{{- if stat "/usr/local/bin/pmsec" }}
+# pmsec（/usr/local/bin/pmsec）が入っている環境では pmsec が以下を書き込むので、apply で消さないよう揃えておく
+not_found_system_fallback = false
+swift.gpg_verify = true
+node.gpg_verify = true
+github.slsa = true
+github.github_attestations = true
+aqua.slsa = true
+aqua.minisign = true
+aqua.cosign = true
+aqua.github_attestations = true
+provenance_api_failures_fatal = true
+python.github_attestations = true
+ruby.github_attestations = true
+locked_verify_provenance = true
+slsa = true
+github_attestations = true
+gpg_verify = true
+paranoid = true
+minimum_release_age = "3d"
+{{- end }}
+minimum_release_age_excludes = ["github:hiyamamo/claude-statusline"]
