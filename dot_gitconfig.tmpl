@@ -37,10 +37,10 @@
 {{- if eq .chezmoi.os "darwin" }}
 [credential "https://github.com"]
 	helper =
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh auth git-credential
 {{- end }}
 
 # 環境固有の上書き設定（メールアドレス・署名・hooks など）は ~/.gitconfig.local に置く
