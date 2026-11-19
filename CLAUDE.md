@@ -73,6 +73,19 @@ run_after_*.sh     # apply 後フック（WSL→Windows 同期など）
 - WezTerm は設定ファイルの変更を自動検知して再読み込みする（手動リロード不要）
 - `dot_claude/CLAUDE.md` はユーザーのグローバル Claude Code 設定（このファイルとは別）
 
+## 環境固有の設定
+
+このリポジトリは public なので、勤務先や特定マシンに依存する設定はコミットせず、chezmoi 管理外のローカルファイルに置く。
+
+| 対象 | 置き場所 |
+|------|---------|
+| zsh | `~/.zshrc.local` |
+| git | `~/.gitconfig.local`（include される） |
+| mise（tools・env・settings） | `~/.config/mise/conf.d/*.toml` |
+| Claude Code のルール | `~/.claude/rules/local-*.md` |
+
+ファイルの有無で切り替えたい場合はテンプレートで `stat` を使う（例: mise の pmsec 設定）。
+
 ## chezmoi diff とスクリプトの仕様
 
 `chezmoi diff` はデフォルトで `run_after_` などのスクリプトの内容も表示する。これは「apply 時に実行されるスクリプトの内容」であり、ファイルとして配置されることを意味しない（バグではなく仕様）。

@@ -13,7 +13,7 @@ cd /path/to/project-root  # 作業後に戻る
 
 ```bash
 # Bad
-mkdir -p /Users/hiroki-yamamoto/.local/share/chezmoi/dot_claude/rules
+mkdir -p /Users/me/.local/share/chezmoi/dot_claude/rules
 
 # Good
 mkdir -p ./dot_claude/rules
