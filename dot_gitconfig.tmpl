@@ -35,12 +35,15 @@
 [fetch]
 	prune = true
 {{- if eq .chezmoi.os "darwin" }}
+# GitHub の認証は ghtkn で発行するトークンを使う。useHttpPath はリポジトリの owner ごとに App を切り替えるため
 [credential "https://github.com"]
 	helper =
-	helper = !{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh auth git-credential
+	helper = !ghtkn git-credential
+	useHttpPath = true
 [credential "https://gist.github.com"]
 	helper =
-	helper = !{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh auth git-credential
+	helper = !ghtkn git-credential
+	useHttpPath = true
 {{- end }}
 
 # 環境固有の上書き設定（メールアドレス・署名・hooks など）は ~/.gitconfig.local に置く
