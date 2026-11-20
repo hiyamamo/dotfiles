@@ -31,6 +31,7 @@ config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" } -- disable ligatures
 -- IME 入力を有効化（デフォルト値だが意図を明示）
 -- 表示が乱れる場合は ime_preedit_rendering = "System" を試す
 config.use_ime = true
+config.debug_key_events = true -- TODO: Ctrl+] 調査用、解決したら削除
 
 -- Window settings
 config.window_decorations = "TITLE | RESIZE"
@@ -64,7 +65,12 @@ config.hyperlink_rules = wezterm.default_hyperlink_rules()
 -- Keybindings (leader, keys, key_tables, mouse_bindings)
 keybinds.apply(config)
 
-config.window_background_opacity = 0.9
-config.macos_window_background_blur = 20
+-- Windows (WSL) では透過させない
+if wezterm.target_triple:find("windows") then
+  config.window_background_opacity = 1.0
+else
+  config.window_background_opacity = 0.9
+  config.macos_window_background_blur = 20
+end
 
 return config
