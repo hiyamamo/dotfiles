@@ -12,4 +12,6 @@ LICENSE
 .config/keyhac
 sync-keyhac-to-windows.sh
 sync-wezterm-to-windows.sh
+# ssh-agent 対策の ~/.ssh/config は WSL 用。Mac の既存 ~/.ssh/config を上書きしない
+.ssh/config
 {{ end }}
